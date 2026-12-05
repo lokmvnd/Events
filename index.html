@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kulturkalender – Hva skjer i regionen</title>
+    <style>
+        :root {
+            --bg-color: #f8f9fa;
+            --surface-color: #ffffff;
+            --text-primary: #1a1d20;
+            --text-secondary: #5c6470;
+            --accent-color: #2563eb;
+            --accent-hover: #1d4ed8;
+            --border-color: #e2e8f0;
+            --tag-bg: #eff6ff;
+            --tag-text: #1e40af;
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            --shadow-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        header {
+            background-color: var(--surface-color);
+            border-bottom: 1px solid var(--border-color);
+            padding: 2.5rem 1.5rem 2rem;
+        }
+
+        .container {
+            max-width: 1140px;
+            margin: 0 auto;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            color: var(--text-primary);
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            margin-top: 0.25rem;
+        }
+
+        .meta-info {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Søk og filter */
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .controls-top {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        @media (max-width: 820px) {
+            .controls-top {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .search-box {
+            position: relative;
+            width: 100%;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.75rem;
+            font-size: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            background-color: var(--surface-color);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 0.9rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            pointer-events: none;
+        }
+
+        .filter-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-right: 0.25rem;
+        }
+
+        .filter-btn {
+            padding: 0.55rem 0.95rem;
+            font-size: 0.88rem;
+            font-weight: 500;
+            border: 1px solid var(--border-color);
+            background-color: var(--surface-color);
+            color: var(--text-secondary);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .filter-btn:hover {
+            border-color: #cbd5e1;
+            color: var(--text-primary);
+        }
+
+        .filter-btn.active {
+            background-color: var(--text-primary);
+            color: var(--surface-color);
+            border-color: var(--text-primary);
+        }
+
+        select.filter-select {
+            padding: 0.65rem 2rem 0.65rem 0.9rem;
+            font-size: 0.9rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            background-color: var(--surface-color);
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        /* Hovedinnhold og rutenett */
+        main {
+            padding: 2rem 1.5rem 4rem;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .reset-btn {
+            background: none;
+            border: none;
+            color: var(--accent-color);
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: underline;
+            display: none;
+        }
+
+        .demo-banner {
+            background-color: #fef3c7;
+            color: #92400e;
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius);
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .event-card {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .event-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            background-color: #e2e8f0;
+        }
+
+        .card-content {
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .card-meta-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-date {
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: var(--accent-color);
+        }
+
+        .category-badge {
+            font-size: 0.78rem;
+            font-weight: 600;
+            background-color: var(--tag-bg);
+            color: var(--tag-text);
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            line-height: 1.3;
+        }
+
+        .card-venue {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .card-desc {
+            font-size: 0.92rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.25rem;
+            flex-grow: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 0.75rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.55rem 1rem;
+            font-size: 0.88rem;
+            font-weight: 600;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: background-color 0.15s;
+            flex: 1;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: #e2e8f0;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 1rem;
+            color: var(--text-secondary);
+            grid-column: 1 / -1;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container">
+        <div class="header-top">
+            <div>
+                <h1>Kulturkalender</h1>
+                <p class="subtitle">Samlet oversikt over konserter, scenekunst og arrangementer i regionen</p>
+            </div>
+            <div class="meta-info" id="lastUpdated">Laster data...</div>
+        </div>
+
+        <div class="controls">
+            <div class="controls-top">
+                <div class="search-box">
+                    <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="searchInput" placeholder="Søk etter artist, tittel, kategori eller sted...">
+                </div>
+
+                <select id="categorySelect" class="filter-select" aria-label="Filtrer på kategori">
+                    <option value="all">Alle kategorier</option>
+                </select>
+
+                <select id="venueFilter" class="filter-select" aria-label="Filtrer på sted">
+                    <option value="all">Alle steder</option>
+                </select>
+            </div>
+
+            <div class="filter-row">
+                <div class="filter-group" id="dateFilterGroup">
+                    <span class="filter-label">Tid:</span>
+                    <button class="filter-btn active" data-date-filter="all">Alle</button>
+                    <button class="filter-btn" data-date-filter="today">I dag</button>
+                    <button class="filter-btn" data-date-filter="weekend">Denne helgen</button>
+                    <button class="filter-btn" data-date-filter="week">Neste 7 dager</button>
+                </div>
+
+                <div class="filter-group" id="categoryButtonsGroup">
+                    <span class="filter-label">Kategori:</span>
+                    <button class="filter-btn active" data-category-filter="all">Alle</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+    <div id="demoBanner" class="demo-banner">
+        <strong>Forhåndsvisning:</strong> Fant ikke <code>kulturkalender.json</code> i mappen, så siden viser eksempeldata. Når JSON-filen ligger i samme mappe på serveren, lastes dine ekte arrangementer automatisk.
+    </div>
+
+    <div class="status-bar">
+        <span id="resultCount">Viser 0 arrangementer</span>
+        <button type="button" class="reset-btn" id="resetFiltersBtn">Nullstill alle filtre</button>
+    </div>
+
+    <div class="events-grid" id="eventsGrid"></div>
+</main>
+
+<script>
+    let allEvents = [];
+    let currentDateFilter = 'all';
+    let currentCategoryFilter = 'all';
+    let currentVenueFilter = 'all';
+    let currentSearch = '';
+
+    const fallbackData = {
+        sist_oppdatert: new Date().toISOString(),
+        kategorier: ["Konsert", "Klubb", "Utstilling", "Teater", "Litteratur"],
+        arrangementer: [
+            {
+                id: "1",
+                tittel: "Senkveldskonsert: Akustisk trio i bakgården",
+                kategori: "Konsert",
+                beskrivelse: "En intim og stemningsfull konsertkveld med nyskrevet musikk og klassiske tolkninger. Dørene åpner kl. 19:00.",
+                starttid: new Date(Date.now() + 86400000 * 1).toISOString(),
+                visningsdato: "I morgen kl. 20:00",
+                sted: "Kulturhuset Sentrum",
+                adresse: "Storgata 12",
+                bilde_url: null,
+                facebook_lenke: "https://www.facebook.com",
+                billett_lenke: null
+            },
+            {
+                id: "2",
+                tittel: "Utstillingsåpning: Nordisk lys og skygge",
+                kategori: "Utstilling",
+                beskrivelse: "Velkommen til vernissage med lokal fotokunst og grafikk. Lett servering og samtale med kunstnerne.",
+                starttid: new Date(Date.now() + 86400000 * 2).toISOString(),
+                visningsdato: "Lørdag kl. 14:00",
+                sted: "Kunsthallen",
+                adresse: "Havneveien 4",
+                bilde_url: null,
+                facebook_lenke: "https://www.facebook.com",
+                billett_lenke: null
+            },
+            {
+                id: "3",
+                tittel: "Klubbkveld & Vinyl-DJ",
+                kategori: "Klubb",
+                beskrivelse: "Vi snurrer plater fra kjellerarkivet hele natten. Gratis inngang før midnatt.",
+                starttid: new Date(Date.now() + 86400000 * 4).toISOString(),
+                visningsdato: "Fredag kl. 22:00",
+                sted: "Kjelleren Scene",
+                adresse: "Bakgaten 8",
+                bilde_url: null,
+                facebook_lenke: "https://www.facebook.com",
+                billett_lenke: null
+            }
+        ]
+    };
+
+    async function loadEvents() {
+        try {
+            const response = await fetch('kulturkalender.json', { cache: 'no-store' });
+            if (!response.ok) throw new Error('Fant ikke filen');
+            const data = await response.json();
+            initPage(data, false);
+        } catch (error) {
+            initPage(fallbackData, true);
+        }
+    }
+
+    function initPage(data, isDemo) {
+        if (isDemo) {
+            document.getElementById('demoBanner').style.display = 'block';
+        }
+
+        allEvents = data.arrangementer || [];
+
+        if (data.sist_oppdatert) {
+            const updatedDate = new Date(data.sist_oppdatert);
+            if (!isNaN(updatedDate)) {
+                document.getElementById('lastUpdated').textContent =
+                    `Oppdatert ${updatedDate.toLocaleDateString('no-NO', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`;
+            }
+        }
+
+        const categoriesFromJson = Array.isArray(data.kategorier) && data.kategorier.length > 0
+            ? data.kategorier
+            : [...new Set(allEvents.map(e => e.kategori).filter(Boolean))];
+
+        populateCategoryControls([...new Set(categoriesFromJson)].sort());
+        populateVenueDropdown(allEvents);
+        renderEvents();
+    }
+
+    function populateCategoryControls(categories) {
+        const select = document.getElementById('categorySelect');
+        const btnGroup = document.getElementById('categoryButtonsGroup');
+
+        select.innerHTML = '<option value="all">Alle kategorier</option>';
+        btnGroup.innerHTML = `
+            <span class="filter-label">Kategori:</span>
+            <button type="button" class="filter-btn active" data-category-filter="all">Alle</button>
+        `;
+
+        categories.forEach(category => {
+            const option = document.createElement('option');
+            option.value = category;
+            option.textContent = category;
+            select.appendChild(option);
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'filter-btn';
+            btn.dataset.categoryFilter = category;
+            btn.textContent = category;
+            btn.addEventListener('click', () => setCategoryFilter(category));
+            btnGroup.appendChild(btn);
+        });
+
+        btnGroup.querySelector('[data-category-filter="all"]').addEventListener('click', () => setCategoryFilter('all'));
+    }
+
+    function setCategoryFilter(category) {
+        currentCategoryFilter = category;
+        document.getElementById('categorySelect').value = category;
+
+        document.querySelectorAll('[data-category-filter]').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.categoryFilter === category);
+        });
+
+        renderEvents();
+    }
+
+    function populateVenueDropdown(events) {
+        const venueSelect = document.getElementById('venueFilter');
+        venueSelect.innerHTML = '<option value="all">Alle steder</option>';
+
+        const venues = [...new Set(events.map(e => e.sted).filter(Boolean))].sort();
+        venues.forEach(venue => {
+            const option = document.createElement('option');
+            option.value = venue;
+            option.textContent = venue;
+            venueSelect.appendChild(option);
+        });
+    }
+
+    function formatDisplayDate(event) {
+        if (event.starttid) {
+            const date = new Date(event.starttid);
+            if (!isNaN(date)) {
+                return date.toLocaleDateString('no-NO', {
+                    weekday: 'short',
+                    day: 'numeric',
+                    month: 'short',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                }).replace(',', '');
+            }
+        }
+        return event.visningsdato || 'Dato kommer';
+    }
+
+    function matchesDateFilter(event) {
+        if (currentDateFilter === 'all' || !event.starttid) return true;
+
+        const eventDate = new Date(event.starttid);
+        if (isNaN(eventDate)) return true;
+
+        const now = new Date();
+        const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const endOfToday = new Date(startOfToday.getTime() + 86400000);
+
+        if (currentDateFilter === 'today') {
+            return eventDate >= startOfToday && eventDate < endOfToday;
+        }
+
+        if (currentDateFilter === 'week') {
+            const nextWeek = new Date(startOfToday.getTime() + 86400000 * 7);
+            return eventDate >= startOfToday && eventDate <= nextWeek;
+        }
+
+        if (currentDateFilter === 'weekend') {
+            const day = now.getDay();
+            const daysUntilFriday = day <= 5 ? 5 - day : 6;
+            const fridayStart = new Date(startOfToday.getTime() + daysUntilFriday * 86400000);
+            const mondayStart = new Date(fridayStart.getTime() + 3 * 86400000);
+            return eventDate >= fridayStart && eventDate < mondayStart;
+        }
+
+        return true;
+    }
+
+    function updateResetButtonVisibility() {
+        const hasActiveFilter =
+            currentSearch.length > 0 ||
+            currentDateFilter !== 'all' ||
+            currentCategoryFilter !== 'all' ||
+            currentVenueFilter !== 'all';
+
+        document.getElementById('resetFiltersBtn').style.display = hasActiveFilter ? 'inline' : 'none';
+    }
+
+    function renderEvents() {
+        const grid = document.getElementById('eventsGrid');
+        const countLabel = document.getElementById('resultCount');
+        updateResetButtonVisibility();
+
+        const filtered = allEvents.filter(event => {
+            const kategori = event.kategori || 'Annet';
+            const matchesSearch =
+                (event.tittel || '').toLowerCase().includes(currentSearch) ||
+                (event.beskrivelse || '').toLowerCase().includes(currentSearch) ||
+                (event.sted || '').toLowerCase().includes(currentSearch) ||
+                kategori.toLowerCase().includes(currentSearch);
+
+            const matchesCategory = currentCategoryFilter === 'all' || kategori === currentCategoryFilter;
+            const matchesVenue = currentVenueFilter === 'all' || event.sted === currentVenueFilter;
+            const matchesDate = matchesDateFilter(event);
+
+            return matchesSearch && matchesCategory && matchesVenue && matchesDate;
+        });
+
+        countLabel.textContent = `Viser ${filtered.length} ${filtered.length === 1 ? 'arrangement' : 'arrangementer'}`;
+
+        if (filtered.length === 0) {
+            grid.innerHTML = `
+                <div class="empty-state">
+                    <h3>Ingen arrangementer funnet</h3>
+                    <p>Prøv å endre søkeordet eller nullstille filtrene dine.</p>
+                </div>
+            `;
+            return;
+        }
+
+        grid.innerHTML = filtered.map(event => {
+            const kategori = event.kategori || 'Annet';
+            const imageHtml = event.bilde_url
+                ? `<img src="${event.bilde_url}" alt="${escapeHtml(event.tittel)}" class="card-image" loading="lazy">`
+                : `<div class="card-image"></div>`;
+
+            const ticketButton = event.billett_lenke
+                ? `<a href="${event.billett_lenke}" target="_blank" rel="noopener" class="btn btn-primary">Billetter</a>`
+                : '';
+
+            const fbButton = event.facebook_lenke
+                ? `<a href="${event.facebook_lenke}" target="_blank" rel="noopener" class="btn btn-secondary">Facebook</a>`
+                : '';
+
+            return `
+                <article class="event-card">
+                    ${imageHtml}
+                    <div class="card-content">
+                        <div class="card-meta-top">
+                            <span class="card-date">${formatDisplayDate(event)}</span>
+                            <span class="category-badge">${escapeHtml(kategori)}</span>
+                        </div>
+                        <h2 class="card-title">${escapeHtml(event.tittel || 'Uten tittel')}</h2>
+                        <div class="card-venue">📍 ${escapeHtml(event.sted || 'Ukjent sted')}</div>
+                        <p class="card-desc">${escapeHtml(event.beskrivelse || '')}</p>
+                        <div class="card-actions">
+                            ${ticketButton}
+                            ${fbButton}
+                        </div>
+                    </div>
+                </article>
+            `;
+        }).join('');
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+        currentSearch = e.target.value.toLowerCase().trim();
+        renderEvents();
+    });
+
+    document.getElementById('categorySelect').addEventListener('change', (e) => {
+        setCategoryFilter(e.target.value);
+    });
+
+    document.getElementById('venueFilter').addEventListener('change', (e) => {
+        currentVenueFilter = e.target.value;
+        renderEvents();
+    });
+
+    document.querySelectorAll('[data-date-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('[data-date-filter]').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentDateFilter = btn.dataset.dateFilter;
+            renderEvents();
+        });
+    });
+
+    document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+        currentSearch = '';
+        currentDateFilter = 'all';
+        currentVenueFilter = 'all';
+        document.getElementById('searchInput').value = '';
+        document.getElementById('venueFilter').value = 'all';
+        document.querySelectorAll('[data-date-filter]').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.dateFilter === 'all');
+        });
+        setCategoryFilter('all');
+    });
+
+    loadEvents();
+</script>
+
+</body>
+</html>
