@@ -1,0 +1,77 @@
+{
+  "sist_oppdatert": "2026-12-05T13:11:00+01:00",
+  "antall_arrangementer": 5,
+  "kategorier": [
+    "Klubb",
+    "Konsert",
+    "Litteratur",
+    "Utstilling"
+  ],
+  "arrangementer": [
+    {
+      "id": "evt_1001",
+      "tittel": "Vinterkonsert med Bergen Filharmoniske Kammergruppe",
+      "kategori": "Konsert",
+      "beskrivelse": "En kveld med kammermusikk, strykekvartetter og vinterlige verker i intime omgivelser. Varighet ca. 90 minutter uten pause.",
+      "starttid": "2026-12-05T19:30:00+01:00",
+      "visningsdato": "Lørdag kl. 19:30",
+      "sted": "Grieghallen – Peer Gynt Sal",
+      "adresse": "Edvard Griegs Plass 1, Bergen",
+      "bilde_url": null,
+      "facebook_lenke": "https://www.facebook.com/events/1001/",
+      "billett_lenke": "https://www.facebook.com/events/1001/"
+    },
+    {
+      "id": "evt_1002",
+      "tittel": "Senkveld på Landmark: Eksperimentell lyd og synth",
+      "kategori": "Konsert",
+      "beskrivelse": "Tre prosjekter utforsker modulærsynthesizer, feltopptak fra vestlandskysten og dype bassfrekvenser. Aldersgrense 20 år.",
+      "starttid": "2026-12-05T22:00:00+01:00",
+      "visningsdato": "Lørdag kl. 22:00",
+      "sted": "Landmark / Bergen Kunsthall",
+      "adresse": "Rasmus Meyers allé 5, Bergen",
+      "bilde_url": null,
+      "facebook_lenke": "https://www.facebook.com/events/1002/",
+      "billett_lenke": null
+    },
+    {
+      "id": "evt_1003",
+      "tittel": "Søndagsomvisning: Grafikk og trykkunst i arkivet",
+      "kategori": "Utstilling",
+      "beskrivelse": "Bli med kuratoren inn i samlingen og se hvordan tresnitt, litografi og dyptrykk har utviklet seg gjennom de siste femti årene.",
+      "starttid": "2026-12-06T13:00:00+01:00",
+      "visningsdato": "Søndag kl. 13:00",
+      "sted": "KODE 2",
+      "adresse": "Rasmus Meyers allé 3, Bergen",
+      "bilde_url": null,
+      "facebook_lenke": "https://www.facebook.com/events/1003/",
+      "billett_lenke": "https://www.facebook.com/events/1003/"
+    },
+    {
+      "id": "evt_1004",
+      "tittel": "Nattklubb på Østre: Polyrytmer og klubb",
+      "kategori": "Klubb",
+      "beskrivelse": "Lang natt på Østre med fokus på intrikate rytmer, post-punk og elektronisk klubbmusikk. Kom tidlig for god plass.",
+      "starttid": "2026-12-09T21:30:00+01:00",
+      "visningsdato": "Onsdag kl. 21:30",
+      "sted": "Østre",
+      "adresse": "Georgernes verft 12, Bergen",
+      "bilde_url": null,
+      "facebook_lenke": "https://www.facebook.com/events/1004/",
+      "billett_lenke": "https://www.facebook.com/events/1004/"
+    },
+    {
+      "id": "evt_1005",
+      "tittel": "Litterær samtale og opplesning: Byen som landskap",
+      "kategori": "Litteratur",
+      "beskrivelse": "Forfattere og oversettere samtaler om stedsidentitet, arkitektur og hvordan byrom påvirker fortellinger.",
+      "starttid": "2026-12-11T18:30:00+01:00",
+      "visningsdato": "Fredag kl. 18:30",
+      "sted": "Litteraturhuset i Bergen",
+      "adresse": "Østre Skostredet 5–7, Bergen",
+      "bilde_url": null,
+      "facebook_lenke": "https://www.facebook.com/events/1005/",
+      "billett_lenke": null
+    }
+  ]
+}
